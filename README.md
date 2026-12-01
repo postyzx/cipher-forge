@@ -2,7 +2,7 @@
 
 **Browser-Native WebCrypto AES-256-GCM (PBKDF2-SHA256 250k Rounds), Live SHA-256/384/512 & HMAC Signer, and CSPRNG Key Entropy Workbench.**
 
-> **Live Demo:** https://harmfuldz-netizen.github.io/cipher-forge/
+> **Live Demo:** https://postyzx.github.io/cipher-forge/
 
 CIPHER-FORGE runs entirely inside your browser using the W3C **Web Cryptography API (`window.crypto.subtle`)** and hardware-backed `crypto.getRandomValues()`. Zero external crypto libraries, zero network calls, zero build tooling.
 
@@ -36,7 +36,7 @@ cipher-forge/
 WebCrypto `crypto.subtle` requires a secure context (`https://` or `http://localhost`):
 
 ```bash
-git clone https://github.com/harmfuldz-netizen/cipher-forge.git
+git clone https://github.com/postyzx/cipher-forge.git
 cd cipher-forge
 
 python -m http.server 8080
@@ -47,4 +47,4 @@ Visit `http://localhost:8080` in your browser.
 
 ## License
 
-MIT © 2026 POSTYZX (`harmfuldz-netizen`) — see [LICENSE](./LICENSE).
+MIT © 2026 POSTYZX (`postyzx`) — see [LICENSE](./LICENSE).
