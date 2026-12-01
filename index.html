@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CIPHER-FORGE — Browser-native WebCrypto workbench for AES-256-GCM (PBKDF2-SHA256 250k rounds), live SHA-256/384/512 & HMAC-SHA256 signing, and CSPRNG key generation.">
+  <meta property="og:title" content="CIPHER-FORGE // AES-256-GCM & Cryptographic Workbench">
+  <meta property="og:description" content="Zero-dependency SubtleCrypto suite featuring AES-256-GCM authenticated encryption, SHA-256/384/512 digests, HMAC-SHA256 signatures, and unbiased CSPRNG key generation.">
+  <meta property="og:type" content="website">
+  <title>CIPHER-FORGE // AES-256-GCM &amp; Cryptographic Workbench — POSTYZX</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050205'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%2338bdf8' stroke-width='3'/%3E%3Cpath d='M22 30v-6a10 10 0 0 1 20 0v6' fill='none' stroke='%23ff0a44' stroke-width='4' stroke-linecap='round'/%3E%3Crect x='17' y='30' width='30' height='21' rx='5' fill='%23ff0a44'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="head">
+      <div class="brand">
+        <span class="badge">CIPHER-FORGE v2.2</span>
+        <div>
+          <h1>CIPHER-FORGE // WEBCRYPTO WORKBENCH</h1>
+          <small>NATIVE SUBTLECRYPTO • AES-256-GCM • PBKDF2-SHA256 (250K ITER) • CSPRNG • BY POSTYZX</small>
+        </div>
+      </div>
+      <nav class="mode-tabs" role="tablist" aria-label="Cryptographic workbench modes">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="aes">AES-256-GCM</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="hash">SHA &amp; HMAC</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="keygen">KEY ENTROPY LAB</button>
+      </nav>
+    </header>
+
+    <div class="crypto-warn" id="crypto-warn" hidden>
+      WebCrypto SubtleCrypto requires a secure context (HTTPS or localhost). Open via HTTPS or a local dev server to enable encryption and hashing.
+    </div>
+
+    <!-- PANE 1: AES-256-GCM ENCRYPT / DECRYPT -->
+    <section class="card pane" id="pane-aes" role="tabpanel">
+      <div>
+        <div class="label-row">
+          <label for="aes-pass">PASSPHRASE (PBKDF2-HMAC-SHA256 • 250,000 ROUNDS)</label>
+          <span class="meta-hint" id="pass-strength">STRENGTH: —</span>
+        </div>
+        <div class="row">
+          <input type="password" id="aes-pass" value="mystic-falls-1864" class="grow" autocomplete="off">
+          <button type="button" class="btn" id="btn-toggle-pass">SHOW</button>
+          <button type="button" class="btn cyan" id="btn-gen-aes-pass" title="Generate a fresh 24-char CSPRNG passphrase">GEN PASS</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="label-row">
+          <label for="aes-input">PLAINTEXT OR ARMORED CIPHERTEXT (PX1:...)</label>
+          <span class="meta-hint" id="aes-in-bytes">0 BYTES</span>
+        </div>
+        <textarea id="aes-input">Meet at the Salvatore Boarding House at midnight. Verify SHA-256 keystream before handoff.</textarea>
+      </div>
+
+      <div class="row">
+        <button type="button" class="btn primary" id="btn-encrypt">ENCRYPT AES-256-GCM</button>
+        <button type="button" class="btn cyan" id="btn-decrypt">DECRYPT PAYLOAD</button>
+        <button type="button" class="btn" id="btn-swap">USE OUTPUT AS INPUT ⇅</button>
+        <button type="button" class="btn" id="btn-copy-aes">COPY OUTPUT</button>
+        <button type="button" class="btn ghost" id="btn-clear-aes">CLEAR</button>
+      </div>
+
+      <div class="status" id="aes-status">Ready — WebCrypto SubtleCrypto engine active.</div>
+
+      <div class="telemetry-strip" id="aes-telemetry">
+        <span>FORMAT: <b>PX1 (Base64)</b></span>
+        <span>SALT: <b id="tel-salt">16 B</b></span>
+        <span>NONCE/IV: <b id="tel-iv">12 B</b></span>
+        <span>AUTH TAG: <b>128-bit GCM</b></span>
+        <span>LAST OP: <b id="tel-time">—</b></span>
+      </div>
+
+      <div>
+        <label for="aes-output">AUTHENTICATED OUTPUT (16B SALT + 12B IV + CIPHERTEXT + 16B GCM TAG)</label>
+        <textarea id="aes-output" readonly placeholder="Encrypted PX1:... token or decrypted plaintext appears here..."></textarea>
+      </div>
+    </section>
+
+    <!-- PANE 2: LIVE SHA-256 / SHA-384 / SHA-512 / HMAC-SHA256 -->
+    <section class="card pane" id="pane-hash" role="tabpanel" hidden>
+      <div>
+        <div class="label-row">
+          <label for="hash-input">LIVE INPUT PAYLOAD</label>
+          <span class="meta-hint" id="hash-byte-count">0 BYTES (UTF-8)</span>
+        </div>
+        <textarea id="hash-input" class="short">POSTYZX // 0x1864_NOCTURNE</textarea>
+      </div>
+
+      <div>
+        <label for="hmac-secret">HMAC-SHA256 SIGNING KEY</label>
+        <input type="text" id="hmac-secret" value="salvatore-daylight-key" autocomplete="off">
+      </div>
+
+      <div class="hash-grid">
+        <div class="hash-card">
+          <div class="hash-top">
+            <span>SHA-256 (256-BIT)</span>
+            <button type="button" class="btn xs" data-copy="out-256" data-label="SHA-256">COPY</button>
+          </div>
+          <code class="hash-val" id="out-256">—</code>
+        </div>
+
+        <div class="hash-card">
+          <div class="hash-top">
+            <span>SHA-384 (384-BIT)</span>
+            <button type="button" class="btn xs" data-copy="out-384" data-label="SHA-384">COPY</button>
+          </div>
+          <code class="hash-val cyan" id="out-384">—</code>
+        </div>
+
+        <div class="hash-card">
+          <div class="hash-top">
+            <span>SHA-512 (512-BIT)</span>
+            <button type="button" class="btn xs" data-copy="out-512" data-label="SHA-512">COPY</button>
+          </div>
+          <code class="hash-val" id="out-512">—</code>
+        </div>
+
+        <div class="hash-card accent-card">
+          <div class="hash-top">
+            <span>HMAC-SHA256 SIGNATURE</span>
+            <button type="button" class="btn xs" data-copy="out-hmac" data-label="HMAC-SHA256">COPY</button>
+          </div>
+          <code class="hash-val rose" id="out-hmac">—</code>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANE 3: CSPRNG KEY & ENTROPY LAB -->
+    <section class="card pane" id="pane-keygen" role="tabpanel" hidden>
+      <div class="keygen-controls">
+        <label for="key-len" class="inline-label">LENGTH: <span id="len-val">32</span> CHARS</label>
+        <input type="range" id="key-len" min="12" max="64" value="32" class="slider">
+        <div class="row">
+          <button type="button" class="btn primary" id="btn-gen-pass">CSPRNG PASSWORD</button>
+          <button type="button" class="btn cyan" id="btn-gen-hex">256-BIT HEX KEY</button>
+          <button type="button" class="btn" id="btn-gen-b64">256-BIT B64URL</button>
+          <button type="button" class="btn" id="btn-gen-uuid">UUID v4</button>
+          <button type="button" class="btn" id="btn-copy-key">COPY</button>
+        </div>
+      </div>
+
+      <div class="charset-bar" aria-label="Password character classes">
+        <label class="chk"><input type="checkbox" id="chk-upper" checked> A–Z</label>
+        <label class="chk"><input type="checkbox" id="chk-lower" checked> a–z</label>
+        <label class="chk"><input type="checkbox" id="chk-num" checked> 0–9</label>
+        <label class="chk"><input type="checkbox" id="chk-sym" checked> !@#$%^&amp;*-_+=</label>
+      </div>
+
+      <div class="gen-out" id="key-output">—</div>
+
+      <div class="meter-track">
+        <div class="meter-fill" id="entropy-bar" style="width: 92%;"></div>
+      </div>
+
+      <div class="specs">
+        <span id="entropy-bits">ENTROPY: — BITS</span>
+        <span id="entropy-grade" class="grade">GRADE: CRYPTOGRAPHIC</span>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <span>CIPHER-FORGE • 100% LOCAL WEBCRYPTO • ZERO TELEMETRY • MIT LICENSE</span>
+      <a href="https://github.com/harmfuldz-netizen/cipher-forge" target="_blank" rel="noopener noreferrer">GITHUB REPO ↗</a>
+    </footer>
+  </div>
+
+  <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
+  <script src="./app.js" defer></script>
+</body>
+</html>
